@@ -1,0 +1,16 @@
+# Solar Energie Integration (Riemann Sum)
+- platform: integration
+  source: sensor.pv_alle
+  name: "Solar Energie Gesamt"
+  unique_id: solar_energy_total
+  unit_prefix: k
+  round: 2
+  method: left
+
+# --- EV: integrierte Kosten gesamt (€) ---
+- platform: integration
+  name: EV Ladekosten Gesamt
+  unique_id: ev_ladekosten_gesamt # NEU: Eine saubere, neue Unique ID
+  source: sensor.ev_kostenrate_eur_h
+  method: trapezoidal
+  round: 2

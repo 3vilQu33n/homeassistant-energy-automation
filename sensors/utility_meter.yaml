@@ -1,0 +1,81 @@
+# ===============================
+# EV-Kostenabrechnung Utility Meter
+
+# Session-Kosten (manuell per Automation reset)
+ev_cost_session:
+  name: EV Kosten Session
+  unique_id: ev_cost_session
+  source: sensor.ev_ladekosten_gesamt
+
+# EV geladene Energie pro Session (manuell per Automation reset)
+ev_charging_session_kwh:
+  name: EV Laden Session
+  unique_id: ev_charging_session_kwh
+  source: sensor.evcc_saftladen_charged_energy
+
+# Täglich
+ev_cost_day:
+  name: EV Kosten Tag
+  unique_id: ev_cost_day
+  source: sensor.ev_ladekosten_gesamt
+  cycle: daily
+  offset: "00:00:00"
+
+# Wöchentlich
+ev_cost_week:
+  name: EV Kosten Woche
+  unique_id: ev_cost_week
+  source: sensor.ev_ladekosten_gesamt
+  cycle: weekly
+  offset: "00:00:00"
+
+# Monatlich (nur Verbrauchskosten)
+ev_cost_month:
+  name: EV Kosten Monat
+  unique_id: ev_cost_month
+  source: sensor.ev_ladekosten_gesamt
+  cycle: monthly
+  offset: "00:00:00"
+
+# Jährlich (nur Verbrauchskosten)
+ev_cost_year:
+  name: EV Kosten Jahr
+  unique_id: ev_cost_year
+  source: sensor.ev_ladekosten_gesamt
+  cycle: yearly
+  offset: "00:00:00"
+
+# (deine weiteren Zähler lasse ich unverändert)
+stromkosten_bezug_taeglich:
+  unique_id: stromkosten_bezug_taeglich
+  source: sensor.stromkosten_bezug
+  cycle: daily
+  offset: "00:00:00"
+
+stromkosten_bezug_monatlich:
+  unique_id: stromkosten_bezug_monatlich
+  source: sensor.stromkosten_bezug
+  cycle: monthly
+  offset: "00:00:00"
+
+energy_home_consumption:
+  unique_id: energy_home_consumption
+  source: sensor.ampere_powerconsumption
+  name: Hausverbrauch
+  cycle: daily
+  offset: "00:00:00"
+
+# EV Energie-Zähler
+ev_charging_month_kwh:
+  name: EV Laden Monat
+  unique_id: ev_charging_month_kwh
+  source: sensor.evcc_saftladen_charged_energy
+  cycle: monthly
+  offset: "00:00:00"
+
+ev_charging_year_kwh:
+  name: EV Laden Jahr
+  unique_id: ev_charging_year_kwh
+  source: sensor.evcc_saftladen_charged_energy
+  cycle: yearly
+  offset: "00:00:00"

@@ -1,0 +1,109 @@
+# ---------- EVCC Modi (MQTT) ----------
+evcc_pv_mode:
+  alias: "EVCC: auf PV"
+  sequence:
+    - service: mqtt.publish
+      data:
+        topic: "evcc/loadpoints/1/mode/set"
+        payload: "pv"
+
+evcc_now_mode:
+  alias: "EVCC: Schnellladen"
+  sequence:
+    - service: mqtt.publish
+      data:
+        topic: "evcc/loadpoints/1/mode/set"
+        payload: "now"
+
+evcc_off_mode:
+  alias: "EVCC: aus"
+  sequence:
+    - service: mqtt.publish
+      data:
+        topic: "evcc/loadpoints/1/mode/set"
+        payload: "off"
+
+evcc_minpv_mode:
+  alias: "EVCC: Min+PV"
+  sequence:
+    - service: mqtt.publish
+      data:
+        topic: "evcc/loadpoints/1/mode/set"
+        payload: "minpv"
+
+
+# ---------- VW ID.4 (Octopus/VW-Integration) ----------
+vw_start_charge:
+  alias: "VW: Laden START"
+  mode: restart
+  sequence:
+    - service: script.evcc_off_mode      # EVCC aus, VW übernimmt
+    - service: switch.turn_on
+      target:
+        entity_id: switch.id4_charging
+
+vw_stop_charge:
+  alias: "VW: Laden STOP"
+  mode: restart
+  sequence:
+    - service: switch.turn_off
+      target:
+        entity_id: switch.id4_charging
+    - service: script.evcc_pv_mode       # danach EVCC wieder in PV
+
+
+# ---------- Smart EQ (Elefantenschuh über EVCC) ----------
+smart_pv_only:
+  alias: "Smart: nur PV"
+  mode: restart
+  sequence:
+    - service: script.evcc_pv_mode
+
+smart_night_on:
+  alias: "Smart: Zeitladen AN (jetzt)"
+  mode: restart
+  sequence:
+    - service: script.evcc_now_mode
+
+smart_night_off:
+  alias: "Smart: Zeitladen AUS (zurück auf PV)"
+  mode: restart
+  sequence:
+    - service: script.evcc_pv_mode
+
+# ---------- Roborock Reinigung (Untergeschoss) ----------
+roborock_clean_ug_sequence:
+  alias: "Roborock: UG nacheinander + Entleerung"
+  description: "Untergeschoss (flag 1) Raum für Raum reinigen; nach jedem Raum Dock + Entleerung."
+  mode: restart
+  variables:
+    # 16=Wohnzimmer, 20=Flur, 19=Eingang, 17=Küche, 18=Badezimmer
+    SEGMENTS_DEFAULT: [16, 20, 19, 17, 18]
+  sequence:
+    # (Optional) Falls du in HA ein select für die Karte hast, vorher explizit UG wählen:
+    # - service: select.select_option
+    #   target: { entity_id: select.argus_filch_selected_map }   # <- ggf. anpassen/auskommentieren
+    #   data: { option: "Untergeschoss" }
+
+    - repeat:
+        for_each: "{{ SEGMENTS_DEFAULT }}"
+        sequence:
+          # 1) Genau EIN Segment reinigen
+          - service: roborock.vacuum_clean_segment
+            data:
+              entity_id: vacuum.argus_filch
+              segments: ["{{ repeat.item }}"]
+
+          # 2) Warten bis Roboter wieder am Dock/idle ist (Raum fertig → Entleerung)
+          - wait_template: "{{ states('vacuum.argus_filch') in ['docked','idle'] }}"
+            timeout: "01:00:00"
+            continue_on_timeout: false
+
+          # 3) kurze Pufferzeit fürs Auto-Entleeren an der Station
+          - delay: "00:00:20"
+
+    # Optional: Bestätigung
+    - service: notify.mobile_app_user1
+      data:
+        title: "Roborock"
+        message: "Untergeschoss fertig. Station entleert."

@@ -1,0 +1,228 @@
+views:
+  - title: EV/Charging
+    path: charging
+    # WICHTIG: Diese Zeile verhindert die Anzeige in der Seitenleiste
+    show_in_sidebar: false
+    type: custom:grid-layout
+    layout:
+      # 2 Spalten: 1x Steuerung/Status, 1x Statistiken/Detail
+      grid-template-columns: 50% 50%
+      grid-template-rows: auto
+      grid-gap: 12px
+      mediaquery:
+        "(max-width: 800px)":
+          grid-template-columns: 100%
+    cards:
+
+      # ============ SPALTE 1: STATUS & STEUERUNG =============
+      - type: vertical-stack
+        cards:
+          # Header
+          - type: custom:bubble-card
+            card_type: separator
+            name: 🔋 Ladestatus & Steuerung
+            icon: mdi:ev-station
+            styles: |
+              ha-card {
+                background: transparent !important;
+              }
+
+          # Hauptelement: Aktueller Modus / Ladeziel
+          - type: custom:mushroom-template-card
+            primary: "Lademodus: {{ states('sensor.evcc_loadpoint_mode') | capitalize }}"
+            secondary: >
+              {% set soc = states('sensor.evcc_loadpoint_soc') | default(0) | int %}
+              {% set target = states('number.evcc_loadpoint_target_soc') | default(0) | int %}
+              SoC: {{ soc }}% (Ziel: {{ target }}%)
+            icon: >
+              {% if is_state('switch.evcc_loadpoint_status', 'charging') %} mdi:power-plug-in {% else %} mdi:car-off {% endif %}
+            icon_color: >
+              {% if is_state('switch.evcc_loadpoint_status', 'charging') %} blue {% else %} grey {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+          # Ladeleistung (Visuelle Gauge)
+          - type: gauge
+            entity: sensor.evcc_loadpoint_power
+            name: Ladeleistung
+            unit: kW
+            min: 0
+            max: 11
+            needle: true
+            segments:
+              - from: 0
+                color: '#65D57B'
+              - from: 4
+                color: '#F9D862'
+              - from: 8
+                color: '#DA4453'
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+          # Steuerung (Start/Stop + Moduswechsel)
+          - type: custom:mushroom-chips-card
+            chips:
+              # Laden Start/Stop
+              - type: entity
+                entity: switch.evcc_loadpoint_enable
+                name: "Laden"
+                icon_color: >
+                  {% if is_state('switch.evcc_loadpoint_enable', 'on') %} green {% else %} red {% endif %}
+                tap_action:
+                  action: toggle
+
+              # Moduswechsel: PV
+              - type: template
+                icon: mdi:solar-power
+                content: "PV"
+                icon_color: >
+                  {% if is_state('sensor.evcc_loadpoint_mode', 'pv') %} amber {% else %} grey {% endif %}
+                tap_action:
+                  action: call-service
+                  service: select.select_option
+                  target: { entity_id: select.evcc_loadpoint_mode }
+                  data: { option: 'pv' }
+
+              # Moduswechsel: Fast
+              - type: template
+                icon: mdi:lightning-bolt
+                content: "Fast"
+                icon_color: >
+                  {% if is_state('sensor.evcc_loadpoint_mode', 'now') %} red {% else %} grey {% endif %}
+                tap_action:
+                  action: call-service
+                  service: select.select_option
+                  target: { entity_id: select.evcc_loadpoint_mode }
+                  data: { option: 'now' }
+
+              # Moduswechsel: Min
+              - type: template
+                icon: mdi:clock-time-four
+                content: "Min"
+                icon_color: >
+                  {% if is_state('sensor.evcc_loadpoint_mode', 'minpv') %} orange {% else %} grey {% endif %}
+                tap_action:
+                  action: call-service
+                  service: select.select_option
+                  target: { entity_id: select.evcc_loadpoint_mode }
+                  data: { option: 'minpv' }
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+
+      # ============ SPALTE 2: STATISTIKEN & DETAILS =============
+      - type: vertical-stack
+        cards:
+          # Header
+          - type: custom:bubble-card
+            card_type: separator
+            name: 📈 Statistiken & Verbrauch
+            icon: mdi:chart-bar
+            styles: |
+              ha-card {
+                background: transparent !important;
+              }
+
+          # Globale Verbrauchsdaten
+          - type: custom:mushroom-entity-card
+            entity: sensor.evcc_grid_power
+            name: Netzbezug
+            icon: mdi:transmission-tower
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+          - type: custom:mushroom-entity-card
+            entity: sensor.evcc_pv_power
+            name: PV-Erzeugung
+            icon: mdi:solar-panel
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+          # Session-Details
+          - type: custom:mushroom-title-card
+            title: "Lade-Session"
+            subtitle: "Aktuelle Werte"
+
+          - type: entities
+            entities:
+              # Geladene Energie der aktuellen Session
+              - entity: sensor.evcc_session_energy
+                name: Geladene Energie
+                icon: mdi:car-battery
+              # Strompreis (optional, falls via EVCC integriert)
+              - entity: sensor.evcc_tariff_grid
+                name: Aktueller Preis
+                icon: mdi:currency-eur
+              # Aktuelle Phase (optional)
+              - entity: sensor.evcc_loadpoint_phases
+                name: Phasen
+                icon: mdi:counter
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+          # Ziel-Steuerung (Slider)
+          - type: custom:mushroom-title-card
+            title: "Zielwerte"
+
+          - type: custom:mushroom-number-card
+            entity: number.evcc_loadpoint_target_soc # Target SOC (Ziellimit)
+            name: Ziellimit (%)
+            icon: mdi:target
+            card_mod:
+              style: |
+                ha-card {
+                  background: rgba(var(--rgb-card-background-color), 0.6) !important;
+                  backdrop-filter: blur(20px) !important;
+                }
+
+      # Bottom Navigation (über alle Spalten)
+      - type: custom:bubble-card
+        card_type: horizontal-buttons-stack
+        styles: |
+          ha-card {
+            grid-column: 1 / -1;
+            position: sticky;
+            bottom: 0;
+          }
+        1_link: /lovelace/home
+        1_icon: mdi:home
+        1_name: ""
+        2_link: /lovelace/charging
+        2_icon: mdi:ev-station
+        2_name: ""
+        3_link: /lovelace/energy
+        3_icon: mdi:flash
+        3_name: ""
+        4_link: /lovelace/climate
+        4_icon: mdi:thermostat
+        4_name: ""
+        5_link: /lovelace/security
+        5_icon: mdi:shield-home
+        5_name: ""
+        6_link: /lovelace/weather
+        6_icon: mdi:weather-partly-cloudy
+        6_name: ""

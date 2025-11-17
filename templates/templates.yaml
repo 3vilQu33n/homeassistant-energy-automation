@@ -1,0 +1,168 @@
+# Alle Template-Sensoren im modernen Format
+- sensor:
+    # AirTag Sensoren
+    - name: "Kind1"
+      unique_id: airtag_kind1
+      icon: mdi:bag-personal
+      state: >
+        {% set address = states('input_text.airtag').split('Kind1')[1].split('*')[0] %}
+        {% if "Privat" in address %} Zuhause
+        {% else %} {{ address }}
+        {% endif %}
+      attributes:
+        address: "{{ states('input_text.airtag').split('Kind1')[1].split('*')[0] }}"
+
+    - name: "Hund1"
+      unique_id: airtag_hund1
+      icon: mdi:bag-personal
+      state: >
+        {% set address = states('input_text.airtag').split('Hund1')[1].split('*')[0] %}
+        {% if "Privat" in address %} Zuhause
+        {% else %} {{ address }}
+        {% endif %}
+      attributes:
+        address: "{{ states('input_text.airtag').split('Hund1')[1].split('*')[0] }}"
+
+    - name: "Hund2"
+      unique_id: airtag_hund2
+      icon: mdi:bag-personal
+      state: >
+        {% set address = states('input_text.airtag').split('Hund2')[1].split('*')[0] %}
+        {% if "Privat" in address %} Zuhause
+        {% else %} {{ address }}
+        {% endif %}
+      attributes:
+        address: "{{ states('input_text.airtag').split('Hund2')[1].split('*')[0] }}"
+
+    # Grid Import/Export Sensors mit state_class
+    - name: "Grid Import Total"
+      unique_id: grid_import_total_kwh
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      state: >
+        {% set v = states('sensor.wattwaechter_e320_e_in')|float(0) %}
+        {{ (v / 1000) | round(3) }}
+
+    - name: "Grid Export Total"
+      unique_id: grid_export_total_kwh
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      state: >
+        {% set v = states('sensor.wattwaechter_e320_e_out')|float(0) %}
+        {{ (v / 1000) | round(3) }}
+
+    - name: "Grid Import Power"
+      unique_id: grid_import_power_w
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      state: >
+        {% set p = states('sensor.wattwaechter_e320_power')|float(0) %}
+        {{ 0 if p < 0 else p }}
+
+    - name: "Grid Export Power"
+      unique_id: grid_export_power_w
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+      state: >
+        {% set p = states('sensor.wattwaechter_e320_power')|float(0) %}
+        {{ 0 if p > 0 else (p * -1) }}
+
+    # Battery Safe Sensors
+    - name: "Ampere Battery TotalChargeEnergy (safe)"
+      unique_id: ampere_battery_totalchargeenergy_safe
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      availability: true
+      state: >
+        {{ states('sensor.ampere_battery_totalchargeenergy') | float(0) }}
+
+    - name: "Ampere Battery TotalDischargeEnergy (safe)"
+      unique_id: ampere_battery_totaldischargeenergy_safe
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+      availability: true
+      state: >
+        {{ states('sensor.ampere_battery_totaldischargeenergy') | float(0) }}
+
+    # Autarkie Sensor
+    - name: "Autarkie echtzeit"
+      unique_id: home_autarkie_percent
+      unit_of_measurement: "%"
+      state_class: measurement
+      state: >
+        {% set pv   = states('sensor.pv_alle')|float(0) %}
+        {% set batt = states('sensor.ampere_storagepro_battery_power')|float(0) %}
+        {% set grid = states('sensor.ampere_storagepro_grid_power')|float(0) %}
+        {% set home = pv + batt + grid %}
+        {% set import = grid if grid > 0 else 0 %}
+        {% if home < 1 and home > -1 %}
+          {{ 100 if import <= 0 else 0 }}
+        {% else %}
+          {% set autarkie = (1 - import / home) * 100 %}
+          {% if autarkie < 0 %}{{ 0 }}
+          {% elif autarkie > 100 %}{{ 100 }}
+          {% else %}{{ autarkie | round(1) }}
+          {% endif %}
+        {% endif %}
+
+    - name: "Date"
+      state: >
+        {% set days = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"] %}
+        {% set day = days[now().weekday()] %}
+        {{ day }}, {{ now().strftime('%d.%m.%Y') }}
+      icon: mdi:calendar
+
+    # EV Tarif nach Uhrzeit (00:00–04:59 Nachtpreis, 05:00–23:59 Tagpreis)
+    - name: "EV Tarif aktiv EUR per kWh"
+      unique_id: ev_tariff_active_eur_per_kwh
+      unit_of_measurement: "€/kWh"
+      state_class: measurement
+      state: >
+        {% set oct = states('sensor.octopus_a_2b078b3a_electricity_price') %}
+        {% if oct not in ['unknown','unavailable',''] %}
+          {# Octopus liefert oft ct/kWh → sicherheitshalber normieren #}
+          {% set v = oct | float(0) %}
+          {{ (v/100) if v > 1 else v }}
+        {% else %}
+          {% set h = now().hour %}
+          {% if 0 <= h < 5 %} 0.1874 {% else %} 0.3046 {% endif %}
+        {% endif %}
+
+    # ============================
+    # EV Ladepreis & Kostensensoren
+    # ============================
+
+    - name: "EV Octopus Preis (€/kWh)"
+      unique_id: ev_tariff_eur_per_kwh
+      unit_of_measurement: "€/kWh"
+      state_class: measurement
+      state: >
+        {% set raw = states('sensor.octopus_a_2b078b3a_electricity_price')|float(0) %}
+        {{ (raw/100) if raw > 1 else raw }}
+
+
+# Korrekte Definition für den Trigger-basierten Template-Sensor
+- trigger:
+    - platform: time_pattern
+      minutes: "/1"
+    - platform: state
+      entity_id:
+        - sensor.evcc_saftladen_charge_power
+        - sensor.ev_tariff_active_eur_per_kwh
+  sensor:
+    - name: "EV Kostenrate (€/h)"
+      unique_id: ev_cost_rate_eur_h
+      unit_of_measurement: "€/h"
+      device_class: monetary
+      state_class: measurement
+      availability: true
+      state: >-
+        {% set p_kw = (states('sensor.evcc_saftladen_charge_power')|float(0)) / 1000 %}
+        {% set price = states('sensor.ev_tariff_active_eur_per_kwh')|float(0) %}
+        {{ (p_kw if p_kw > 0 else 0) * price }}

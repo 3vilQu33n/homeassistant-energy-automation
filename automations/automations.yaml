@@ -1,0 +1,1563 @@
+- id: '1736452931179'
+  alias: Chime Off
+  description: ''
+  triggers:
+    - trigger: time
+      at: '20:00:00'
+  conditions: []
+  actions:
+    - device_id: d4bf743a154ab7790c2100721e8c76e0
+      domain: number
+      entity_id: ee31b1fd88881ff643dce81cffc90ddc
+      type: set_value
+      value: 0
+  mode: single
+- id: '1736795205779'
+  alias: Waschmaschine
+  description: ''
+  use_blueprint:
+    path: sbyx/notify-or-do-something-when-an-appliance-like-a-dishwasher-or-washing-machine-finishes.yaml
+    input:
+      power_sensor: sensor.waschmaschine_energy_power_5
+      starting_threshold: 20
+      starting_hysteresis: 5
+      finishing_hysteresis: 10
+      finishing_threshold: 2
+      actions:
+        - action: notify.mobile_app_user1
+          metadata: {}
+          data:
+            message: "Waschmaschine kann geleert werden \U0001F609"
+            title: "Waschmaschine ist fertig \U0001F609"
+        - action: notify.mobile_app_user2
+          metadata: {}
+          data:
+            message: "Waschmaschine kann geleert werden \U0001F609"
+            title: "Waschmaschine ist fertig \U0001F609"
+        - action: notify.alexa_media_wohnzimmer
+          metadata: {}
+          data:
+            message: "Waschmaschine kann geleert werden \U0001F609"
+            title: "Waschmaschine ist fertig \U0001F609"
+      pre_actions:
+        - action: notify.mobile_app_user1
+          metadata: {}
+          data:
+            message: "Waschmaschine Läuft!! \U0001F609"
+            title: "Läuft!! \U0001F609"
+        - action: notify.mobile_app_user2
+          metadata: {}
+          data:
+            message: "Waschmaschine Läuft!! \U0001F609"
+            title: "Läuft!! \U0001F609"
+        - action: notify.alexa_media_wohnzimmer
+          metadata: {}
+          data:
+            message: "Waschmaschine Läuft!! \U0001F609"
+            title: "Läuft!! \U0001F609"
+- id: '1736796793635'
+  alias: Trockner
+  description: ''
+  use_blueprint:
+    path: sbyx/notify-or-do-something-when-an-appliance-like-a-dishwasher-or-washing-machine-finishes.yaml
+    input:
+      power_sensor: sensor.trockner_energy_power_4
+      starting_threshold: 20
+      finishing_threshold: 3
+      actions:
+        - action: notify.mobile_app_User1
+          metadata: {}
+          data:
+            message: "Bitte zusammenlegen \U0001F609"
+            title: "Trockner ist fertig \U0001F609"
+        - action: notify.mobile_app_User2
+          metadata: {}
+          data:
+            message: "Bitte zusammenlegen \U0001F609"
+            title: "Trockner ist fertig \U0001F609"
+        - action: notify.alexa_media_kuche
+          metadata: {}
+          data:
+            message: "Bitte zusammenlegen \U0001F609"
+            title: "Trockner ist fertig \U0001F609"
+      pre_actions:
+        - action: notify.mobile_app_User2
+          metadata: {}
+          data:
+            message: "Trockner läuft\U0001F609"
+            title: "Läuft\U0001F609"
+        - action: notify.mobile_app_User1
+          metadata: {}
+          data:
+            message: "Trockner läuft\U0001F609"
+            title: "Läuft \U0001F609"
+        - action: notify.alexa_media_wohnzimmer
+          metadata: {}
+          data:
+            message: "Trockner läuft\U0001F609"
+            title: "Läuft \U0001F609"
+- id: '1736927231669'
+  alias: Lüftung_Wohnzimmer
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_wohnzimmer_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_2
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_2
+  mode: single
+- id: '1736927325689'
+  alias: Lüftung_Büro
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_buro_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_buro
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_buro
+  mode: single
+- id: '1736945773333'
+  alias: Lüftungsprüfung Wohnzimmer
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_wohnzimmer_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_aussen_wohnzimmer')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_2
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_2
+  mode: single
+- id: '1736947347478'
+  alias: Lüftungsprüfung Büro
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_buro_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_zu_aussentemperatur')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_buro
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_buro
+  mode: single
+- id: '1736947911309'
+  alias: Benachrichtigung Büro lüften
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_buro
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.buero_fenster_contact
+      state: 'off'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Das Büro sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1736948309724'
+  alias: Benachrichtigung Wohnzimmer lüften
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_2
+      from: 'off'
+      to: 'on'
+  conditions: []
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Das Wohnzimmer sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1737313555540'
+  alias: "\U0001F525 Kind1 Heizung"
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_Kind1
+      input_temperature_sensor: sensor.Kind1_temp_sensor_temperature
+      input_temperature_comfort_static: 20
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_Kind1
+      input_mode_party:
+        - input_boolean.party_mode
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 15
+      input_windows:
+        - binary_sensor.fenster_Kind1_contact
+      input_mode_room_temperature_threshold: 5
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 0
+        seconds: 10
+- id: '1737642889339'
+  alias: Licht Flur
+  description: Automatisierung der Lichter im Flur
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.flur_bewegung_occupancy
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: sun
+      after: sunset
+      before: sunrise
+  actions:
+    - type: turn_on
+      device_id: f6421f332f1ea6902c2df5ce5c0e3be8
+      entity_id: c8ebde97c04a6675960401a193df64cd
+      domain: light
+      brightness_pct: 50
+    - wait_for_trigger:
+        - trigger: state
+          entity_id:
+            - binary_sensor.flur_bewegungssensor_occupancy
+          from: 'on'
+          to: 'off'
+          for:
+            hours: 0
+            minutes: 0
+            seconds: 30
+    - type: turn_off
+      device_id: f6421f332f1ea6902c2df5ce5c0e3be8
+      entity_id: c8ebde97c04a6675960401a193df64cd
+      domain: light
+  mode: single
+- id: '1737744752380'
+  alias: Chime on
+  description: ''
+  triggers:
+    - trigger: time
+      at: 08:00:00
+  conditions: []
+  actions:
+    - device_id: d4bf743a154ab7790c2100721e8c76e0
+      domain: number
+      entity_id: ee31b1fd88881ff643dce81cffc90ddc
+      type: set_value
+      value: 4
+  mode: single
+- id: '1737748398084'
+  alias: Lüftung_Schlafzimmer
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_schlafzimmer_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_schlafzimmer
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_schlafzimmer
+  mode: single
+- id: '1737748542025'
+  alias: Lüftungsprüfung Schlafzimmer
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_schlafzimmer_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_aussen_schlafzimmer')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_schlafzimmer
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_schlafzimmer
+  mode: single
+- id: '1737748822747'
+  alias: Lüftung Kind1
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_Kind1_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind1
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind1
+  mode: single
+- id: '1737748957289'
+  alias: Lüftungsprüfung Kind1
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_Kind1_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_zu_aussen_Kind1')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind1
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind1
+  mode: single
+- id: '1737749182054'
+  alias: Lüftung Küche
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_kuche_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_kuche
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_kuche
+  mode: single
+- id: '1737749299344'
+  alias: Lüftungsprüfung Küche
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_kuche_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_aussen_kuche')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_kuche
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_kuche
+  mode: single
+- id: '1737749496517'
+  alias: Benachrichtigung Lüftung Kind1
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_Kind1
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.fenster_Kind1_contact
+      state: 'off'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Kind1's Zimmer sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1737749612729'
+  alias: Benachrichtigung Küche lüften
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_kuche
+      from: 'off'
+      to: 'on'
+  conditions: []
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Die Küche sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1737749906250'
+  alias: Benachrichtigung Schlafzimmer lüften
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_schlafzimmer
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.fenster_schlafzimmer_contact
+      state: 'off'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Das Schlafzimmer sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1737750046108'
+  alias: Lüftungsprüfung Kind2
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_Kind2_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_aussen_Kind2')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind2
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind2
+  mode: single
+- id: '1737750153738'
+  alias: Lüftung Kind2
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_Kind2_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind2
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_Kind2
+  mode: single
+- id: '1737750224128'
+  alias: Benachrichtigung Kind2 lüften
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_Kind2
+      from: 'off'
+      to: 'on'
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.fenster_Kind2_contact
+      state: 'off'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Kind2's Zimmer sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1738086397313'
+  alias: FireHD an
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - sensor.fire_tablet_batterie
+  conditions: []
+  actions:
+    - if:
+        - condition: numeric_state
+          entity_id: sensor.fire_tablet_batterie
+          below: 20
+      then:
+        - type: turn_on
+          device_id: 8d46e5d17871407c959a6b51d0a88704
+          entity_id: e9a4df37865c794a8d1a1750ed0cf91e
+          domain: switch
+    - if:
+        - condition: numeric_state
+          entity_id: sensor.fire_tablet_batterie
+          above: 80
+      then:
+        - type: turn_off
+          device_id: 8d46e5d17871407c959a6b51d0a88704
+          entity_id: e9a4df37865c794a8d1a1750ed0cf91e
+          domain: switch
+  mode: single
+- id: '1738438620046'
+  alias: Heizung Schlafzimmer
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_schlafzimmer
+      input_temperature_sensor: sensor.schlafzimmer_temp_sensor_temperature
+      input_temperature_comfort_static: 17
+      input_temperature_eco_static: 16
+      input_schedulers:
+        - schedule.heizung_schlafzimmer
+      input_mode_party:
+        - input_boolean.party_mode_schlafzimmer
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_schlafzimmer
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 15
+      input_windows:
+        - binary_sensor.fenster_schlafzimmer_contact
+      input_mode_room_temperature_threshold: 5
+      input_mode_room_temperature: false
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 1
+        seconds: 0
+- id: '1738509359604'
+  alias: Heizung Kind2
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_Kind2
+      input_temperature_sensor: sensor.Kind2_temp_sensor_temperature
+      input_temperature_comfort_static: 17
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_Kind2
+      input_mode_party:
+        - input_boolean.party_mode_Kind2
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_Kind2
+      input_off_instead_of_eco: true
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 15
+      input_windows:
+        - binary_sensor.fenster_Kind2_contact
+      input_mode_room_temperature_threshold: 5
+      input_mode_room_temperature: false
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 1
+        seconds: 0
+- id: '1738510996812'
+  alias: Heizung Büro
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_buro
+      input_temperature_sensor: sensor.buero_temp_sensor_temperature
+      input_temperature_comfort_static: 22
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_buro
+      input_mode_party:
+        - input_boolean.party_mode_buro
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_buro
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 15
+      input_windows:
+        - binary_sensor.buero_fenster_contact
+      input_mode_room_temperature_threshold: 5
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 0
+        seconds: 10
+- id: '1738870782888'
+  alias: Heizung Bad
+  description: Automatische Steuerung der Heizung im Badezimmer
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_bad
+      input_temperature_sensor: sensor.bad_temp_sensor_temperature
+      input_temperature_comfort_static: 22
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_bad
+      input_mode_party:
+        - input_boolean.party_modus_bad
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_bad
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.bad_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 15
+      input_windows:
+        - binary_sensor.fenster_bad_contact
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 0
+        seconds: 10
+- id: '1739376575737'
+  alias: Klingel Pop Up
+  description: ''
+  triggers:
+    - trigger: state
+      entity_id:
+        - binary_sensor.klingel_besucher
+        - binary_sensor.klingel_person
+        - binary_sensor.klingel_fahrzeug
+      from: 'off'
+      to: 'on'
+  conditions: []
+  actions:
+    - sequence:
+        - action: input_boolean.turn_off
+          metadata: {}
+          data: {}
+          target:
+            entity_id: input_boolean.firescreensaver
+        - action: fully_kiosk.load_url
+          metadata: {}
+          data:
+            url: https://[ihre_domain]/dashboard-tablet/klingel?wp_enabled=true
+          target:
+            device_id: 01600ca55f1bd1900844d689f87de858
+        - delay:
+            hours: 0
+            minutes: 3
+            seconds: 0
+            milliseconds: 0
+        - action: fully_kiosk.load_url
+          metadata: {}
+          data:
+            url: https://spotzmotz.de/dashboard-tablet/0?wp_enabled=true
+          target:
+            device_id: 01600ca55f1bd1900844d689f87de858
+  mode: single
+- id: '1739389873856'
+  alias: Tablet - Screensaver
+  description: ''
+  triggers:
+    - type: occupied
+      device_id: c6f479e957b21cf0256eae5c0d646a8c
+      entity_id: 15c7c40a39af00ab695685a55dfa3c8e
+      domain: binary_sensor
+      trigger: device
+      id: Motion
+    - type: not_occupied
+      device_id: c6f479e957b21cf0256eae5c0d646a8c
+      entity_id: 15c7c40a39af00ab695685a55dfa3c8e
+      domain: binary_sensor
+      trigger: device
+      id: NoMotion
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: trigger
+              id:
+                - Motion
+          sequence:
+            - metadata: {}
+              data: {}
+              target:
+                entity_id: input_boolean.firescreensaver
+              action: input_boolean.turn_off
+        - conditions:
+            - condition: trigger
+              id:
+                - NoMotion
+          sequence:
+            - metadata: {}
+              data: {}
+              target:
+                entity_id: input_boolean.firescreensaver
+              action: input_boolean.turn_on
+      enabled: true
+  mode: single
+- id: '1739456818706'
+  alias: Batterie unter 20% Warnung mit Erinnerung
+  description: ''
+  triggers:
+    - value_template: '{% set low_batteries = states.sensor  | selectattr(''entity_id'',
+      ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+      selectattr(''state'', ''lt'', ''20'')  | list %} {{ low_batteries | length >
+      0 }}'
+      trigger: template
+    - value_template: '{% set recovered_batteries = states.sensor  | selectattr(''entity_id'',
+      ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+      selectattr(''state'', ''gt'', ''50'')  | list %} {{ recovered_batteries | length
+      > 0 }}'
+      trigger: template
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: '{% set batteries = states.sensor  | selectattr(''entity_id'',
+          ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+          selectattr(''state'', ''lt'', ''20'')  | list %} {{ batteries | length >
+          0 }}'
+          sequence:
+            - variables:
+                low_batteries: '{% set batteries = states.sensor  | selectattr(''entity_id'',
+            ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+            selectattr(''state'', ''lt'', ''20'')  | map(attribute=''name'')  | list
+            %} {{ batteries }}'
+            - data:
+                title: Batteriewarnung
+                message: "{% if low_batteries | length == 1 %}\n  Die Batterie von {{ low_batteries[0]
+            }} ist unter 20% gefallen!\n{% elif low_batteries | length > 1 %}\n  Die
+            Batterien von {{ low_batteries | join(', ') }} sind unter 20% gefallen!\n{%
+            endif %}"
+                notification_id: battery_low
+              action: persistent_notification.create
+            - data:
+                title: Batterie-Warnung
+                message: "{% if low_batteries | length == 1 %}\n  Die Batterie von {{ low_batteries[0]
+            }} ist unter 20% gefallen!\n{% elif low_batteries | length > 1 %}\n  Die
+            Batterien von {{ low_batteries | join(', ') }} sind unter 20% gefallen!\n{%
+            endif %}"
+                data:
+                  tag: battery_low
+                  sticky: true
+              action: notify.mobile_app_User1
+            - delay: '48:00:00'
+            - condition: template
+              value_template: '{% set still_low_batteries = states.sensor  | selectattr(''entity_id'',
+          ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+          selectattr(''state'', ''lt'', ''20'')  | list %} {{ still_low_batteries
+          | length > 0 }}'
+            - data:
+                title: 'Erinnerung: Batterie weiterhin unter 20%'
+                message: "{% if still_low_batteries | length == 1 %}\n  Die Batterie von
+            {{ still_low_batteries[0] }} ist weiterhin unter 20%! Bitte wechseln.\n{%
+            elif still_low_batteries | length > 1 %}\n  Die Batterien von {{ still_low_batteries
+            | join(', ') }} sind weiterhin unter 20%! Bitte wechseln.\n{% endif %}"
+                data:
+                  tag: battery_low_reminder
+                  sticky: true
+              action: notify.mobile_app_User1
+        - conditions:
+            - condition: template
+              value_template: '{% set recovered_batteries = states.sensor  | selectattr(''entity_id'',
+          ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\\d+$'')  |
+          selectattr(''state'', ''gt'', ''50'')  | list %} {{ recovered_batteries
+          | length > 0 }}'
+          sequence:
+            - data:
+                notification_id: battery_low
+              action: persistent_notification.dismiss
+  mode: restart
+- id: '1739457081749'
+  alias: Batterie-Sensor nicht erreichbar
+  description: ''
+  triggers:
+    - value_template: '{% set offline_batteries = states.sensor  | selectattr(''entity_id'',
+      ''search'', ''_battery_plus$'')  | selectattr(''state'', ''in'', [''unknown'',
+      ''unavailable''])  | list %} {{ offline_batteries | length > 0 }}'
+      trigger: template
+    - value_template: '{% set recovered_batteries = states.sensor  | selectattr(''entity_id'',
+      ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\d+$'')  |
+      list %} {{ recovered_batteries | length > 0 }}'
+      trigger: template
+  conditions: []
+  actions:
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: '{% set batteries = states.sensor  | selectattr(''entity_id'',
+          ''search'', ''_battery_plus$'')  | selectattr(''state'', ''in'', [''unknown'',
+          ''unavailable''])  | list %} {{ batteries | length > 0 }}'
+          sequence:
+            - variables:
+                offline_batteries: '{% set batteries = states.sensor  | selectattr(''entity_id'',
+            ''search'', ''_battery_plus$'')  | selectattr(''state'', ''in'', [''unknown'',
+            ''unavailable''])  | map(attribute=''name'')  | list %} {{ batteries }}'
+            - data:
+                title: Batterie-Sensor nicht erreichbar
+                message: "{% if offline_batteries | length == 1 %}\n  Der Batterie-Sensor
+            von {{ offline_batteries[0] }} ist nicht erreichbar!\n{% elif offline_batteries
+            | length > 1 %}\n  Die Batterie-Sensoren von {{ offline_batteries | join(',
+            ') }} sind nicht erreichbar!\n{% else %}\n  Fehler: Keine Batterie-Sensoren
+            als \"unavailable\" erkannt.\n{% endif %}\n"
+                notification_id: battery_offline
+              action: persistent_notification.create
+            - data:
+                title: Batterie-Sensor nicht erreichbar
+                message: "{% if offline_batteries | length == 1 %}\n  Der Batterie-Sensor
+            von {{ offline_batteries[0] }} ist nicht erreichbar!\n{% elif offline_batteries
+            | length > 1 %}\n  Die Batterie-Sensoren von {{ offline_batteries | join(',
+            ') }} sind nicht erreichbar!\n{% else %}\n  Fehler: Keine Batterie-Sensoren
+            als \"unavailable\" erkannt.\n{% endif %}\n"
+                data:
+                  tag: battery_offline
+                  sticky: true
+              action: notify.mobile_app_User1
+        - conditions:
+            - condition: template
+              value_template: '{% set recovered_batteries = states.sensor  | selectattr(''entity_id'',
+          ''search'', ''_battery_plus$'')  | selectattr(''state'', ''match'', ''^\d+$'')  |
+          list %} {{ recovered_batteries | length > 0 }}'
+          sequence:
+            - data:
+                notification_id: battery_offline
+              action: persistent_notification.dismiss
+  mode: parallel
+- id: '1739457174742'
+  alias: 'Warnung: Batterie-Sensor sendet nach Wechsel keine Daten'
+  description: ''
+  triggers:
+    - entity_id: []
+      from: []
+      to: []
+      for:
+        minutes: 10
+      trigger: state
+  conditions: []
+  actions:
+    - variables:
+        replaced_sensors: '{% set replaced = states.sensor  | selectattr(''entity_id'',
+        ''search'', ''_battery_last_replaced$'')  | selectattr(''state'', ''ne'',
+        ''unknown'')  | selectattr(''state'', ''ne'', ''unavailable'')  | list %}
+        {{ replaced }}'
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: '{{ replaced_sensors | length > 0 }}'
+          sequence:
+            - variables:
+                problem_sensors: '{% set sensors = replaced_sensors  | map(attribute=''entity_id'')  |
+            map(''regex_replace'', ''_battery_last_replaced$'', ''_battery_plus'')  |
+            map(''states'')  | select(''in'', [''unknown'', ''unavailable''])  | list
+            %} {{ problem_sensors }}'
+            - condition: template
+              value_template: '{{ problem_sensors | length > 0 }}'
+            - data:
+                title: Batteriewechsel-Fehler
+                message: "{% if problem_sensors | length == 1 %}\n  Der Sensor {{ problem_sensors[0]
+            }} hat eine neue Batterie bekommen, sendet aber keine Werte!\n{% elif
+            problem_sensors | length > 1 %}\n  Die Sensoren {{ problem_sensors | join(',
+            ') }} haben neue Batterien, senden aber keine Werte!\n{% else %}\n  Fehler:
+            Keine fehlerhaften Sensoren erkannt.\n{% endif %}\n"
+                notification_id: battery_not_reporting
+              action: persistent_notification.create
+            - data:
+                title: Batteriewechsel-Fehler
+                message: "{% if problem_sensors | length == 1 %}\n  Der Sensor {{ problem_sensors[0]
+            }} hat eine neue Batterie bekommen, sendet aber keine Werte!\n{% elif
+            problem_sensors | length > 1 %}\n  Die Sensoren {{ problem_sensors | join(',
+            ') }} haben neue Batterien, senden aber keine Werte!\n{% else %}\n  Fehler:
+            Keine fehlerhaften Sensoren erkannt.\n{% endif %}\n"
+                data:
+                  tag: battery_not_reporting
+                  sticky: true
+              action: notify.mobile_app_User1
+  mode: parallel
+- id: '1739952482924'
+  alias: Wecker Kind1
+  description: ''
+  triggers:
+    - trigger: time
+      at: 06:00:00
+  conditions: []
+  actions:
+    - action: light.turn_on
+      metadata: {}
+      data:
+        rgb_color:
+          - 255
+          - 255
+          - 255
+        kelvin: 5145
+        brightness_pct: 10
+      target:
+        entity_id: light.Kind2
+    - delay:
+        hours: 0
+        minutes: 5
+        seconds: 0
+        milliseconds: 0
+    - action: light.turn_on
+      metadata: {}
+      data:
+        brightness_pct: 20
+      target:
+        entity_id: light.Kind2
+    - delay:
+        hours: 0
+        minutes: 5
+        seconds: 0
+        milliseconds: 0
+    - action: light.turn_on
+      metadata: {}
+      data:
+        brightness_step_pct: 100
+      target:
+        entity_id: light.Kind2
+  mode: single
+- id: '1739954289623'
+  alias: Benachrichtigung Standort AirTag
+  description: ''
+  triggers:
+    - trigger: sun
+      event: sunrise
+      offset: 0
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - action: notify.mail_benachrichtigung_wo_ist
+      metadata: {}
+      data:
+        message: Airtag Standort an HA senden
+        title: Airtag auslesen
+        target: user1@example.com
+  mode: single
+- id: '1742651960779'
+  alias: Benachrichtigung Temperatur zu hoch
+  description: Diese Automation benachrichtigt die User, wenn die Temperatur aus irgendeinem
+    Grund zu hoch ist.
+  triggers:
+    - trigger: numeric_state
+      entity_id:
+        - sensor.schlafzimmer_temp_sensor_temperature
+      above: 22
+  conditions:
+    - condition: state
+      entity_id: switch.heizung_schlafzimmer
+      state: 'on'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: Temperatur zu hoch. Heizung ausschalten
+        title: Temperatur im Schlafzimmer!!
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 10
+        milliseconds: 0
+    - action: switch.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: switch.heizung_schlafzimmer
+  mode: single
+- id: '1742652342426'
+  alias: Benachrichtigung Heizung Kind1 Temperatur
+  description: Diese Automation benachrichtigt die User, wenn die Temperatur aus irgendeinem
+    Grund zu hoch ist.
+  triggers:
+    - trigger: numeric_state
+      entity_id:
+        - sensor.Kind1_temp_sensor_temperature
+      above: 22
+  conditions:
+    - condition: state
+      entity_id: switch.Kind1_3
+      state: 'on'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: Temperatur zu hoch. Heizung ausschalten
+        title: Temperatur Kind1's Zimmer!
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 10
+        milliseconds: 0
+    - action: switch.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: switch.Kind1_3
+  mode: single
+- id: '1742652584866'
+  alias: Benachrichtigung Heizung Kind2
+  description: Diese Automation benachrichtigt die User, wenn die Temperatur aus irgendeinem
+    Grund zu hoch ist.
+  triggers:
+    - trigger: numeric_state
+      entity_id:
+        - sensor.Kind2_temp_sensor_temperature
+      above: 22
+  conditions:
+    - condition: state
+      entity_id: switch.heizung_Kind2
+      state: 'on'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: Temperatur zu hoch. Heizung ausschalten
+        title: Temperatur Kind2's Zimmer!
+    - delay:
+        hours: 0
+        minutes: 0
+        seconds: 10
+        milliseconds: 0
+    - action: switch.turn_off
+      metadata: {}
+      data: {}
+      target:
+        entity_id: switch.heizung_Kind2
+  mode: single
+- id: '1743327223895'
+  alias: Lüftung Waschküche
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{ states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+               < states('sensor.sensor_waschkuche_absolute_luftfeuchtigkeit')|float(0) }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_waschkuche
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_waschkuche
+  mode: single
+- id: '1743327285955'
+  alias: Lüftungsprüfung Waschküche
+  description: ''
+  triggers:
+    - trigger: time_pattern
+      hours: /2
+  conditions: []
+  actions:
+    - if:
+        - condition: template
+          value_template: >-
+            {{
+              (states('sensor.sensor_outdoor_absolute_luftfeuchtigkeit')|float(0)
+                 < states('sensor.sensor_waschkuche_absolute_luftfeuchtigkeit')|float(0))
+              and (states('sensor.abweichung_innen_aussen_waschkuche')|float(0) > 19)
+            }}
+      then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.luftungshelfer_waschkuche
+      else:
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.luftungshelfer_waschkuche
+  mode: single
+- id: '1743328998277'
+  alias: Benachrichtigung Waschküche lüften - User1& User2
+  description: Nach Berechnung der Abweichungen der absoluten Luftfeuchtigkeit Außen
+    und Innen wird eine Benachrichtigung zum Lüften der Waschküche gesendet
+  triggers:
+    - trigger: state
+      entity_id:
+        - input_boolean.luftungshelfer_waschkuche
+      from: 'off'
+      to: 'on'
+  conditions: []
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Die Waschküche sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+    - action: notify.mobile_app_User2
+      metadata: {}
+      data:
+        message: "Die Waschküche sollte gelüftet werden \U0001F609"
+        title: "Fenster auf!! \U0001F609"
+  mode: single
+- id: '1743329680841'
+  alias: Benachrichtigung Fenster Waschküche
+  description: Wenn abends um 20 Uhr das Fenster in der Waschküche noch geöffnet ist,
+    wird man zur Schließung benachrichtigt
+  triggers:
+    - trigger: time
+      at: '20:00:00'
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.waschkuche_fenster_contact
+      state: 'on'
+  actions:
+    - action: notify.mobile_app_User1
+      metadata: {}
+      data:
+        message: "Das Fenster in der Waschküche ist noch offen \U0001F609"
+        title: "Schließ mich!! \U0001F609"
+    - action: notify.mobile_app_User2
+      metadata: {}
+      data:
+        message: "Das Fenster in der Waschküche ist noch offen \U0001F609"
+        title: "Schließ mich!! \U0001F609"
+  mode: single
+- id: '1744830438030'
+  alias: Mücke an
+  description: ''
+  triggers:
+    - trigger: sun
+      event: sunset
+      offset: 0
+  conditions:
+    - condition: state
+      entity_id: switch.mucke_steckdose_1
+      state: 'off'
+  actions:
+    - type: turn_on
+      device_id: 69e2780c97002404792d882a3be8e6d3
+      entity_id: 7a9331a1ffb0a0620a169f99cc2c4eac
+      domain: switch
+  mode: single
+- id: '1749649500158'
+  alias: Gute Nacht
+  description: ''
+  triggers:
+    - domain: mqtt
+      device_id: fca0a943a2881a639ad3b6c9baa23d3a
+      type: action
+      subtype: single
+      metadata: {}
+      trigger: device
+    - domain: mqtt
+      device_id: e08b70c7bfcf34e4f0328ba85c4129fb
+      type: action
+      subtype: single
+      trigger: device
+  conditions: []
+  actions:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.gute_nacht
+  mode: single
+- id: '1749649763070'
+  alias: 'Kind2 '
+  description: Durch Doppelklick geht das Nachtlicht in ihrem Zimmer aus
+  triggers:
+    - domain: mqtt
+      device_id: fca0a943a2881a639ad3b6c9baa23d3a
+      type: action
+      subtype: double
+      trigger: device
+    - domain: mqtt
+      device_id: e08b70c7bfcf34e4f0328ba85c4129fb
+      type: action
+      subtype: double
+      trigger: device
+  conditions: []
+  actions:
+    - action: scene.turn_on
+      metadata: {}
+      data: {}
+      target:
+        entity_id: scene.Kind2
+  mode: single
+- id: '1749985803985'
+  alias: Mücke aus
+  description: ''
+  triggers:
+    - trigger: sun
+      event: sunrise
+      offset: 0
+  conditions:
+    - condition: device
+      type: is_on
+      device_id: 69e2780c97002404792d882a3be8e6d3
+      entity_id: 7a9331a1ffb0a0620a169f99cc2c4eac
+      domain: switch
+  actions:
+    - type: turn_off
+      device_id: 69e2780c97002404792d882a3be8e6d3
+      entity_id: 7a9331a1ffb0a0620a169f99cc2c4eac
+      domain: switch
+  mode: single
+- id: send_battery_soc_to_openwb
+  alias: Batterie SOC an openWB senden
+  description: Sendet Batterie-Ladestand an openWB
+  trigger:
+    - platform: state
+      entity_id: sensor.ampere_battery_stateofcharge
+    - platform: time_pattern
+      minutes: /5
+  condition:
+    - condition: template
+      value_template: '{{ states(''sensor.ampere_battery_stateofcharge'') not in [''unknown'',''unavailable'']
+      }}'
+  action:
+    - service: mqtt.publish
+      data:
+        topic: openWB/bat/get/soc
+        payload: '{{ states(''sensor.ampere_battery_stateofcharge'') | float(0) }}'
+        retain: true
+- id: send_battery_power_to_openwb
+  alias: Batterie-Leistung an openWB senden
+  description: Sendet aktuelle Batterie-Leistung an openWB
+  trigger:
+    - platform: state
+      entity_id: sensor.ampere_battery_power
+    - platform: time_pattern
+      seconds: /30
+  condition:
+    - condition: template
+      value_template: '{{ states(''sensor.ampere_battery_power'') not in [''unknown'',''unavailable'']
+      }}'
+  action:
+    - service: mqtt.publish
+      data:
+        topic: openWB/bat/get/power
+        payload: '{{ states(''sensor.ampere_battery_power'') | float(0) | int }}'
+        retain: true
+- id: send_pv_energy_to_openwb
+  alias: PV-Energie an openWB senden
+  description: Sendet PV-Gesamtenergie an openWB
+  trigger:
+    - platform: state
+      entity_id: sensor.ampere_inverter_pvenergy
+    - platform: time_pattern
+      minutes: /10
+  condition:
+    - condition: template
+      value_template: '{{ states(''sensor.ampere_inverter_pvenergy'') not in [''unknown'',''unavailable'']
+      }}'
+  action:
+    - service: mqtt.publish
+      data:
+        topic: openWB/pv/get/energy
+        payload: '{{ (states(''sensor.ampere_inverter_pvenergy'') | float(0) * 1000)
+        | int }}'
+        retain: true
+- id: send_house_consumption_to_openwb
+  alias: Hausverbrauch an openWB senden
+  description: Berechnet und sendet aktuellen Hausverbrauch
+  trigger:
+    - platform: state
+      entity_id:
+        - sensor.ampere_inverter_pvpower
+        - sensor.ampere_powermeter_realpower
+        - sensor.openwb_ladeleistung
+    - platform: time_pattern
+      seconds: /30
+  condition:
+    - condition: template
+      value_template: "{{ states('sensor.ampere_inverter_pvpower') not in ['unknown','unavailable']
+      and\n   states('sensor.ampere_powermeter_realpower') not in ['unknown','unavailable']
+      }}\n"
+  action:
+    - service: mqtt.publish
+      data:
+        topic: openWB/evu/get/power
+        payload: '{% set pv_power      = states(''sensor.ampere_inverter_pvpower'')     |
+        float(0) %} {% set grid_power    = states(''sensor.ampere_powermeter_realpower'')
+        | float(0) %} {% set wallbox_power = states(''sensor.openwb_ladeleistung'')         |
+        float(0) %} {{ (pv_power - grid_power + wallbox_power) | int }}
+
+        '
+        retain: true
+- id: send_grid_power_to_openwb
+  alias: Grid Power an openWB senden
+  description: Sendet Netzbezug/Einspeisung an openWB
+  trigger:
+    - platform: state
+      entity_id: sensor.ampere_powermeter_realpower
+    - platform: time_pattern
+      seconds: /30
+  condition:
+    - condition: template
+      value_template: '{{ states(''sensor.ampere_powermeter_realpower'') not in [''unknown'',''unavailable'']
+      }}'
+  action:
+    - service: mqtt.publish
+      data:
+        topic: openWB/counter/get/power
+        payload: '{{ states(''sensor.ampere_powermeter_realpower'') | float(0) | int
+        }}'
+        retain: true
+- id: evcc_apply_on_vehicle_select
+  alias: EVCC – Fahrzeugwahl anwenden
+  mode: restart
+  trigger:
+    - platform: state
+      entity_id: input_select.aktives_fahrzeug
+  action:
+    - choose:
+        - conditions:
+            - condition: state
+              entity_id: input_select.aktives_fahrzeug
+              state: ID.4
+          sequence:
+            - service: script.evcc_off_mode
+        - conditions:
+            - condition: state
+              entity_id: input_select.aktives_fahrzeug
+              state: Elefantenschuh
+          sequence:
+            - service: script.evcc_pv_mode
+- id: smart_night_on
+  alias: EVCC – Smart Nachtfenster START 00:00
+  mode: single
+  trigger:
+    - platform: time
+      at: 00:00:00
+  condition:
+    - condition: state
+      entity_id: input_select.aktives_fahrzeug
+      state: Elefantenschuh
+    - condition: state
+      entity_id: input_boolean.intelligent_go
+      state: 'on'
+  action:
+    - service: script.evcc_now_mode
+- id: smart_night_off
+  alias: EVCC – Smart Nachtfenster ENDE 05:00
+  mode: single
+  trigger:
+    - platform: time
+      at: 05:00:00
+  condition:
+    - condition: state
+      entity_id: input_select.aktives_fahrzeug
+      state: Elefantenschuh
+  action:
+    - service: script.evcc_pv_mode
+- id: '1759497859522'
+  alias: Heizung Wohnzimmer
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_wohnzimmer
+      input_temperature_sensor: sensor.wohnzimmer_temp_sensor_temperature
+      input_temperature_comfort_static: 20
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_wohnzimmer
+      input_mode_party:
+        - input_boolean.party_mode_wohnzimmer
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_wohnzimmer
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 10
+      input_windows:
+        - binary_sensor.wohnzimmer_fenster_contact
+      input_mode_room_temperature_threshold: 5
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 0
+        seconds: 10
+- id: '1759498119239'
+  alias: Heizung Küche
+  description: ''
+  use_blueprint:
+    path: panhans/advanced_heating_control.yaml
+    input:
+      input_trvs:
+        - climate.heizung_kuche
+      input_temperature_sensor: sensor.kueche_temp_sensor_temperature
+      input_temperature_comfort_static: 20
+      input_temperature_eco_static: 17
+      input_schedulers:
+        - schedule.heizung_kuche
+      input_mode_party:
+        - input_boolean.party_mode_kuche
+      input_frost_protection_temp: 7
+      input_mode_winter: input_boolean.wintermodus_kuche
+      input_off_instead_of_eco: false
+      input_calibration_delta: 1
+      input_mode_outside_temperature: sensor.outdoor_temp_sensor_temperature
+      input_mode_outside_temperature_threshold: 10
+      input_windows:
+        - binary_sensor.kueche_fenster_terrasse_contact
+        - binary_sensor.kueche_fenster_treppe_contact
+      input_mode_room_temperature_threshold: 5
+      input_windows_reaction_time_open:
+        hours: 0
+        minutes: 0
+        seconds: 10
+      input_windows_reaction_time_close:
+        hours: 0
+        minutes: 0
+        seconds: 10
+- id: ev_reset_session_meters_on_start
+  alias: EV – Sessionzähler bei Ladebeginn zurücksetzen
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.evcc_saftladen_charge_power
+      above: 0.1
+      for: 00:00:30
+  action:
+    - service: utility_meter.reset
+      target:
+        entity_id:
+          - utility_meter.ev_cost_session
+          - utility_meter.ev_charging_session_kwh
+  mode: restart
+- id: 'treppe_aus'
+  alias: Treppe Aus
+  description: ''
+  triggers:
+    - domain: mqtt
+      device_id: e08b70c7bfcf34e4f0328ba85c4129fb
+      type: action
+      subtype: long
+      trigger: device
+    - domain: mqtt
+      device_id: fca0a943a2881a639ad3b6c9baa23d3a
+      type: action
+      subtype: single
+      trigger: device
+  conditions:
+    - condition: state
+      entity_id: light.treppe
+      state: 'on'
+  actions:
+    - type: turn_off
+      device_id: db36d3bab4acf79681f44cc7aae3c180
+      entity_id: 186bf10923593135fc92d3968c1b602d
+      domain: light
+  mode: single

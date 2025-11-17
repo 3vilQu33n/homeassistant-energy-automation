@@ -1,0 +1,682 @@
+# =======================================================
+# ANSICHT: Räume
+# =======================================================
+title: 🏠 Räume
+path: rooms
+icon: mdi:floor-plan
+type: custom:grid-layout
+layout:
+  grid-template-columns: 33% 33% 33%
+  grid-template-rows: auto
+  grid-gap: 12px
+  mediaquery:
+    "(max-width: 800px)":
+      grid-template-columns: 100%
+
+cards:
+  # =======================================================
+  # WOHNZIMMER
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      # Header
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🛋️ Wohnzimmer
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      # Hauptkarte mit Raumstatus
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_wohnzimmer
+        name: Wohnzimmer
+        icon: mdi:sofa
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        # TODO: Wenn smarte Schalter eingebaut sind, sub_button aktivieren
+        # sub_button:
+        #   - entity: light.wohnzimmer
+        #     show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      # Schnellzugriff Chips
+      - type: custom:mushroom-chips-card
+        chips:
+          # TODO: Licht Toggle aktivieren wenn smarte Schalter vorhanden
+          # - type: template
+          #   icon: mdi:lightbulb
+          #   content: "{{ states('light.wohnzimmer') }}"
+          #   icon_color: >
+          #     {% if is_state('light.wohnzimmer','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+          #   tap_action:
+          #     action: call-service
+          #     service: homeassistant.toggle
+          #     target:
+          #       entity_id: light.wohnzimmer
+
+          # Fenster Status
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.wohnzimmer_fenster_contact','on') %} red {% else %} green {% endif %}
+
+          # Fenster Batterie
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.wohnzimmer_fenster_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.wohnzimmer_fenster_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.wohnzimmer_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.wohnzimmer_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temperatur
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_wohnzimmer', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # FLUR
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🚪 Flur
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: light.flur_lights
+        name: Flur
+        icon: mdi:door-open
+        show_state: true
+        sub_button:
+          - entity: light.flur_lights
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.flur_lights') }}"
+            icon_color: >
+              {% if is_state('light.flur_lights','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.flur_lights
+
+          # TODO: Fenster/Tür Sensoren falls vorhanden
+          # - type: template
+          #   icon: mdi:motion-sensor
+          #   content: "Bewegung"
+          #   icon_color: grey
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # BAD
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🚿 Bad
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_bad
+        name: Bad
+        icon: mdi:shower
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        # TODO: Wenn smarte Schalter eingebaut sind, sub_button aktivieren
+        # sub_button:
+        #   - entity: light.bad
+        #     show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          # TODO: Licht Toggle aktivieren wenn smarte Schalter vorhanden
+          # - type: template
+          #   icon: mdi:lightbulb
+          #   content: "{{ states('light.bad') }}"
+          #   icon_color: >
+          #     {% if is_state('light.bad','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+          #   tap_action:
+          #     action: call-service
+          #     service: homeassistant.toggle
+          #     target:
+          #       entity_id: light.bad
+
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.fenster_bad_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.fenster_bad_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.fenster_bad_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.bad_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.bad_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_bad', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # KÜCHE
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🍳 Küche
+        icon: mdi:chef-hat
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_kuche
+        name: Küche
+        icon: mdi:chef-hat
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        # TODO: Wenn smarte Leuchten geliefert wurden, sub_button aktivieren
+        # sub_button:
+        #   - entity: light.kuche
+        #     show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          # TODO: Licht Toggle aktivieren wenn smarte Leuchten geliefert wurden
+          # - type: template
+          #   icon: mdi:lightbulb
+          #   content: "{{ states('light.kuche') }}"
+          #   icon_color: >
+          #     {% if is_state('light.kuche','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+          #   tap_action:
+          #     action: call-service
+          #     service: homeassistant.toggle
+          #     target:
+          #       entity_id: light.kuche
+
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.kueche_fenster_terrasse_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.kueche_fenster_terrasse_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.kueche_fenster_terrasse_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.kuche_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.kuche_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_kuche', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # Kind1
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 👧 Kind1
+        icon: mdi:human-female-girl
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_Kind1
+        name: Kind1s Zimmer
+        icon: mdi:human-female-girl
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        sub_button:
+          - entity: light.Kind1
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.Kind1') }}"
+            icon_color: >
+              {% if is_state('light.Kind1','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.Kind1
+
+          - type: template
+            icon: mdi:door-closed
+            content: "Tür"
+            icon_color: >
+              {% if is_state('binary_sensor.fenster_Kind1_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.fenster_Kind1_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.fenster_Kind1_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.Kind1_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.Kind1_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_Kind1', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # TREPPENHAUS
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🪜 Treppenhaus
+        icon: mdi:stairs
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: light.treppe
+        name: Treppenhaus
+        icon: mdi:stairs
+        show_state: true
+        sub_button:
+          - entity: light.treppe
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.treppe') }}"
+            icon_color: >
+              {% if is_state('light.treppe','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.treppe
+
+          # TODO: Fenster/Bewegungssensoren falls vorhanden
+          # - type: template
+          #   icon: mdi:motion-sensor
+          #   content: "Bewegung"
+          #   icon_color: grey
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # BÜRO
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 💼 Büro
+        icon: mdi:desk
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_buro
+        name: Büro
+        icon: mdi:desk
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        sub_button:
+          - entity: light.buro
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.buro') }}"
+            icon_color: >
+              {% if is_state('light.buro','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.buro
+
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.buro_fenster_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.buro_fenster_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.buro_fenster_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.buero_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.buero_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_buro', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # SCHLAFZIMMER
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 🛏️ Schlafzimmer
+        icon: mdi:bed
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_schlafzimmer
+        name: Schlafzimmer
+        icon: mdi:bed
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        sub_button:
+          - entity: light.schlafzimmer
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.schlafzimmer') }}"
+            icon_color: >
+              {% if is_state('light.schlafzimmer','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.schlafzimmer
+
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.fenster_schlafzimmer_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.fenster_schlafzimmer_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.fenster_schlafzimmer_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.schlafzimmer_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.schlafzimmer_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_schlafzimmer', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }
+
+  # =======================================================
+  # Kind2
+  # =======================================================
+  - type: vertical-stack
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: 👶 Kind2
+        icon: mdi:baby-face
+        styles: |
+          ha-card {
+            background: transparent !important;
+          }
+
+      - type: custom:bubble-card
+        card_type: button
+        entity: climate.heizung_kind2
+        name: Kind2 Zimmer
+        icon: mdi:baby-face
+        show_state: true
+        show_attribute: true
+        attribute: current_temperature
+        sub_button:
+          - entity: light.Kind2
+            show_background: false
+        styles: |
+          .bubble-button-card-container {
+            background: rgba(var(--rgb-card-background-color), 0.6) !important;
+            backdrop-filter: blur(20px) !important;
+          }
+
+      - type: custom:mushroom-chips-card
+        chips:
+          - type: template
+            icon: mdi:lightbulb
+            content: "{{ states('light.Kind2') }}"
+            icon_color: >
+              {% if is_state('light.Kind2','on') %} #e6c619 {% else %} #c0c0c0 {% endif %}
+            tap_action:
+              action: call-service
+              service: homeassistant.toggle
+              target:
+                entity_id: light.Kind2
+
+          - type: template
+            icon: mdi:window-closed-variant
+            content: "Fenster"
+            icon_color: >
+              {% if is_state('binary_sensor.fenster_kind2_contact','on') %} red {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:battery
+            content: "F: {{ states('sensor.fenster_kind2_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.fenster_kind2_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          # Temp Sensor Batterie
+          - type: template
+            icon: mdi:battery
+            content: "T: {{ states('sensor.Kind2_temp_sensor_battery')|int(0) }}%"
+            icon_color: >
+              {% set v = states('sensor.Kind2_temp_sensor_battery')|int(0) %}
+              {% if v <= 20 %} red {% elif v <= 50 %} amber {% else %} green {% endif %}
+
+          - type: template
+            icon: mdi:thermometer
+            content: "{{ state_attr('climate.heizung_kind2', 'current_temperature') }}°C"
+            icon_color: orange
+
+        card_mod:
+          style: |
+            ha-card {
+              background: rgba(var(--rgb-card-background-color), 0.6) !important;
+              backdrop-filter: blur(20px) !important;
+              margin-top: -8px;
+            }

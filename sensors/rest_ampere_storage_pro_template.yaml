@@ -1,0 +1,166 @@
+# Total battery Discharge in kWh
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_battery_94_[Geraetenummer]_battery_totalDischargeEnergy/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Battery TotalDischargeEnergy"
+      unique_id: ampere_battery_totalDischargeEnergy
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+
+# Total battery Charge in kWh
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_battery_94_[Geraetenummer]_battery_totalChargeEnergy/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Battery TotalChargeEnergy"
+      unique_id: ampere_battery_totalChargeEnergy
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+
+# Battery charge/Discharge in W (negative = charge)
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_battery_94_[Geraetenummer]_battery_power/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Battery Power"
+      unique_id: ampere_battery_power
+      value_template: "{{ (value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0)) * -1 }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+# Powermeter house in W
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_powermeter_94_[Geraetenummer]_powermeter_realPower/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Powermeter RealPower"
+      unique_id: ampere_powermeter_realPower
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+# Solar power in W
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_inverter_94_[Geraetenummer]_inverter_pvPower/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Inverter PvPower"
+      unique_id: ampere_inverter_pvPower
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+# Power consumption in W
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_inverter_94_[Geraetenummer]_inverter_selfConsumptionPower/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere PowerConsumption"
+      unique_id: ampere_powerConsumption
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+# Total power over all phases
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_powermeter_94_[Geraetenummer]_metering_getConsumption_P_active/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere TotalPowerAllPhases"
+      unique_id: ampere_total_power_over_all_phases
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "W"
+      device_class: power
+      state_class: measurement
+
+# Total solar energy in kWh
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_inverter_94_[Geraetenummer]_inverter_pvEnergy/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Inverter PvEnergy"
+      unique_id: ampere_inverter_pvEnergy
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+
+# Battery State of Charge in %
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_battery_94_[Geraetenummer]_battery_stateOfCharge/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Battery StateOfCharge"
+      unique_id: ampere_battery_stateOfCharge
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+
+# Grid export energy in kWh (source likely Wh -> divided by 1000)
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_powermeter_94_[Geraetenummer]_powermeter_totalExport/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Grid TotalExport"
+      unique_id: ampere_grid_totalExport
+      value_template: "{{ (value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0)) / 1000 }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+
+# Grid import energy in kWh (source likely Wh -> divided by 1000)
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_powermeter_94_[Geraetenummer]_powermeter_totalImport/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Grid TotalImport"
+      unique_id: ampere_grid_totalImport
+      value_template: "{{ (value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0)) / 1000 }}"
+      unit_of_measurement: "kWh"
+      device_class: energy
+      state_class: total_increasing
+
+# Battery temperature in °C
+- resource: http://[Ihre_IP]/rest/items/sajhybrid_battery_94_[Geraetenummer]_battery_temperature/state
+  headers:
+    Accept: "text/plain"
+  scan_interval: 15
+  timeout: 5
+  sensor:
+    - name: "Ampere Battery Temperature"
+      unique_id: ampere_battery_temperature
+      value_template: "{{ value | regex_findall_index('[-+]?\\d*\\.?\\d+') | float(0) }}"
+      unit_of_measurement: "°C"
+      device_class: temperature

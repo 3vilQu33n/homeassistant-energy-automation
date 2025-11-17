@@ -1,0 +1,96 @@
+type: custom:power-flow-card-plus
+entities:
+  # Grid Konfiguration
+  grid:
+    entity: sensor.ampere_storagepro_grid_power
+    name: Saftladen
+    display_state: two_way
+    display_zero: true
+    color:
+      consumption: "#00FF00"
+      production: 9D4EDD
+    color_circle: true
+    color_icon: true
+    secondary_info:
+      entity: sensor.autarkie_live
+      unit_of_measurement: "%"
+      display_zero: true
+      decimals: 0
+      icon: mdi:leaf
+
+  # Solar Konfiguration
+  solar:
+    entity: sensor.pv_alle
+    name: Saftwerk
+    display_state: two_way
+    icon: mdi:solar-power
+    color: "#FFD700"
+    color_icon: true
+    color_circle: true
+
+  # Batterie Konfiguration
+  battery:
+    entity: sensor.ampere_storagepro_battery_power
+    state_of_charge: sensor.ampere_storagepro_battery_percent
+    name: Saftkeller
+    icon: mdi:battery
+    display_state: two_way
+    color_circle: true
+    color_icon: true
+
+  # Home Konfiguration
+  home:
+    name: Saftbar
+    # Falls du einen spezifischen Home-Consumption Sensor hast
+    # entity: sensor.home_consumption
+    color_icon: true
+
+  # Fossiler Brennstoff Anteil
+  fossil_fuel_percentage:
+    entity: sensor.electricity_maps_anteil_fossiler_energietrager
+    name: CO₂-Anteil
+    icon: mdi:leaf
+    color: "#0f9d58"
+    color_icon: true
+    state_type: percentage
+    display_zero: true
+
+  # Individual Devices
+  individual:
+    # E-Auto (ID.4)
+    - entity: sensor.id4_charging_power
+      name: Saftkutsche
+      icon: mdi:car-electric
+      color: "#B7410E"
+      color_icon: true
+      display_zero: false
+      secondary_info:
+        entity: sensor.id4_battery_level
+        unit_of_measurement: "%"
+        icon: mdi:battery-charging
+
+    - entity: sensor.evcc_saftladen_charge_power
+      name: Wallbox
+      icon: mdi:ev-station
+      color: "#2196F3"
+      color_icon: true
+      display_zero: true
+    # Wallbox - Du musst hier noch deinen Wallbox-Sensor hinzufügen
+    # Falls du EVCC nutzt, könnte der Sensor so aussehen:
+    # - entity: sensor.evcc_loadpoint_power
+    #   name: Wallbox
+    #   icon: mdi:ev-station
+    #   color: "#2196F3"
+    #   color_icon: true
+    #   display_zero: false
+
+# Allgemeine Einstellungen
+watt_threshold: 1000
+w_decimals: 0
+kw_decimals: 2
+clickable_entities: true
+use_new_flow_rate_model: true
+min_flow_rate: 0.75
+max_flow_rate: 6
+min_expected_power: 0.01
+max_expected_power: 2000
