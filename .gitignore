@@ -1,0 +1,11 @@
+# JetBrains
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# OS crap
+.DS_Store
+
+# Python venv
+.venv/
